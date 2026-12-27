@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="耳语调音 v1.3：戴耳机听 ASMR 时的 Android 全局调音工具。七种预设曲线、3D 环绕 · 空间、高清臻音 · 细节，配左右平衡、限幅器与小声补偿。不联网、不录麦克风、不 Root。"
+    />
+    <meta name="theme-color" content="#0b1014" />
+    <title>耳语调音 v1.3 · 听 ASMR 时的频率曲线</title>
+    <link rel="icon" href="assets/icon.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="glow glow-a" aria-hidden="true"></div>
+    <div class="glow glow-b" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <a class="brand" href="#top">
+        <img src="assets/icon.png" alt="" />
+        <span>耳语调音</span>
+      </a>
+      <nav>
+        <a href="#presets">模式</a>
+        <a href="#spatial">3D 环绕</a>
+        <a href="#controls">听感</a>
+        <a href="#privacy">隐私</a>
+        <a href="#changelog">版本</a>
+      </nav>
+      <a
+        class="repo-button"
+        href="https://github.com/xinglight7/asmr-comfort"
+        target="_blank"
+        rel="noreferrer"
+      >
+        GitHub <span>↗</span>
+      </a>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span></span> V1.3 · ANDROID 9+ · 完全离线</div>
+          <h1>戴耳机听 ASMR，<br /><span>把频率调到刚刚好。</span></h1>
+          <p>
+            耳语调音是一个 Android 全局调音工具：选一条曲线，点「开启」，
+            之后 B 站、喜马、YouTube、本地播放器……所有声音都按你的曲线走。
+            不 Root、不改听歌 App 的设置、不装模块、不联网、不录麦克风。
+          </p>
+          <div class="hero-actions">
+            <a class="primary" href="downloads/asmr-comfort.apk" download="asmr-comfort.apk">
+              立即下载 APK <span>↓</span>
+            </a>
+            <a class="secondary" href="#presets">听听有哪些曲线</a>
+          </div>
+          <div class="tech-line">
+            <span>Java</span>
+            <span>WebView</span>
+            <span>DynamicsProcessing</span>
+            <span>Offline</span>
+          </div>
+        </div>
+
+        <div class="hero-panel">
+          <div class="panel-head">
+            <img src="assets/icon.png" alt="耳语调音应用图标" />
+            <div>
+              <b>耳语调音</b>
+              <small>调音未开启 · 选好模式后点右边开启</small>
+            </div>
+            <span class="power-dot" aria-hidden="true"></span>
+          </div>
+          <div class="panel-sub">十个频段 · 32 Hz – 16 kHz</div>
+          <div class="curve-wrap">
+            <svg
+              id="heroCurve"
+              viewBox="0 0 560 220"
+              role="img"
+              aria-label="所选模式的十段频率曲线示意"
+              preserveAspectRatio="none"
+            ></svg>
+          </div>
+          <div class="band-axis" aria-hidden="true">
+            <span>32</span><span>64</span><span>125</span><span>250</span><span>500</span>
+            <span>1k</span><span>2k</span><span>4k</span><span>8k</span><span>16k</span>
+          </div>
+          <div class="panel-readout">
+            <b id="heroModeName">触发音</b>
+            <span id="heroModeNote">敲击、刷麦、刮擦、捏泡泡</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="download-panel" id="download">
+        <div class="download-copy">
+          <div class="download-kicker"><span></span> V1.3 · ANDROID 9.0+</div>
+          <h2>下载安装，<br /><em>不登录、不联网。</em></h2>
+          <p>
+            安装包由 GitHub Actions 自动构建，使用固定签名密钥。只声明音频设置、前台服务和通知权限，
+            没有网络权限、没有账号、没有统计 SDK，设置只存在你自己的手机里。
+          </p>
+          <div class="download-actions">
+            <a class="download-primary" href="downloads/asmr-comfort.apk" download="asmr-comfort.apk">
+              <span>下载 Android APK</span><b>↓</b>
+            </a>
+          </div>
+          <div class="download-meta">
+            <span>v1.3</span><span>versionCode 4</span><span>com.dsh.asmr</span><span>自动构建</span>
+          </div>
+        </div>
+        <ol class="install-guide">
+          <li>
+            <b>01</b>
+            <div><strong>下载 APK</strong><p>点按钮直接从本展示页下载安装包，约 109 KB。</p></div>
+          </li>
+          <li>
+            <b>02</b>
+            <div><strong>允许安装</strong><p>按系统提示允许浏览器或文件管理器安装未知来源应用。</p></div>
+          </li>
+          <li>
+            <b>03</b>
+            <div><strong>选一条曲线</strong><p>打开 App，插好耳机（顶部会显示检测到的输出设备），选一个模式。</p></div>
+          </li>
+          <li>
+            <b>04</b>
+            <div><strong>点右上「开启」</strong><p>Android 13+ 首次会问通知权限；允许后通知栏有「停止」。</p></div>
+          </li>
+        </ol>
+        <p class="signature-note">
+          使用同一把固定密钥签名，可直接覆盖安装旧版本，本地设置不会丢。
+        </p>
+      </section>
+
+      <section class="stats">
+        <article><strong>7</strong><span>种模式（含自定义）</span></article>
+        <article><strong>10</strong><span>个频段 32 Hz – 16 kHz</span></article>
+        <article><strong>20 ms</strong><span>调音帧长</span></article>
+        <article><strong>0</strong><span>网络权限</span></article>
+      </section>
+
+      <section class="section" id="presets">
+        <div class="section-title">
+          <span>01 / PRESETS</span>
+          <h2>换一种听的内容，就换一条曲线。</h2>
+          <p>
+            点下面的模式，看它实际的十段增益（数字来自 App 里的预设定义，单位 dB）。
+            在任意预设上改动曲线，会自动切到「自定义」并保留其余频段，不会把预设弄丢。
+          </p>
+        </div>
+
+        <div class="explorer">
+          <div class="mode-tabs" id="modeTabs" role="tablist" aria-label="预设模式">
+            <button type="button" role="tab" data-mode="trigger" aria-selected="true">
+              <b>触发音</b><small>敲击 · 刷麦 · 刮擦</small>
+            </button>
+            <button type="button" role="tab" data-mode="mouth" aria-selected="false">
+              <b>舔耳 · 口腔音</b><small>舔耳 · 口水 · 湿润</small>
+            </button>
+            <button type="button" role="tab" data-mode="voice" aria-selected="false">
+              <b>人声</b><small>低语 · 角色扮演</small>
+            </button>
+            <button type="button" role="tab" data-mode="mix" aria-selected="false">
+              <b>综合 · 沉浸</b><small>什么都听一点</small>
+            </button>
+            <button type="button" role="tab" data-mode="vocaloid" aria-selected="false">
+              <b>术力口 · 听歌</b><small>Vocaloid · 清亮不刺耳</small>
+            </button>
+            <button type="button" role="tab" data-mode="hifi" aria-selected="false">
+              <b>高清臻音 · 细节</b><small>高频细节 + 自动搭配环绕</small>
+            </button>
+            <button type="button" role="tab" data-mode="custom" aria-selected="false">
+              <b>自定义</b><small>自己拖一条曲线</small>
+            </button>
+          </div>
+
+          <div class="explorer-chart">
+            <div class="explorer-head">
+              <b id="exName">触发音</b>
+              <span id="exHint">两头微抬、高频细节亮（8k +3、16k +2.5）；中频保持</span>
+            </div>
+            <div class="curve-wrap big">
+              <svg id="exCurve" viewBox="0 0 640 260" role="img" aria-label="预设频率曲线"></svg>
+            </div>
+            <div class="band-axis" aria-hidden="true">
+              <span>32</span><span>64</span><span>125</span><span>250</span><span>500</span>
+              <span>1k</span><span>2k</span><span>4k</span><span>8k</span><span>16k</span>
+            </div>
+            <div class="gain-bars" id="gainBars" aria-hidden="true"></div>
+            <p class="explorer-note">
+              这只是预设曲线的示意，不会播放声音；实际调音在手机的全局音频输出上生效。
+            </p>
+          </div>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-wide">
+            <div class="feature-icon teal">耳</div>
+            <h3>七种模式，一键切换</h3>
+            <p>
+              触发音、舔耳 · 口腔音、人声、综合 · 沉浸、术力口 · 听歌、高清臻音 · 细节、自定义。
+              每个模式是一条 10 段曲线，选一个最接近你在听的内容就好。
+            </p>
+          </article>
+          <article>
+            <div class="feature-icon teal">拖</div>
+            <h3>自己拖曲线</h3>
+            <p>在曲线上点选频段上下拖动，或两侧 − / + 每次 0.5 dB，范围 ±10 dB。</p>
+          </article>
+          <article>
+            <div class="feature-icon violet">保</div>
+            <h3>切 App 也不停</h3>
+            <p>回到桌面、按返回键、切到别的 App，调音继续生效；划掉 App 就停止并释放音效。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section spatial-section" id="spatial">
+        <div class="section-title">
+          <span>02 / SPATIAL</span>
+          <h2>3D 环绕 · 空间，声音从四周包过来。</h2>
+          <p>
+            对应网易云截图里的「3D 环绕」「沉浸环绕声」那种感觉：系统自带的虚拟环绕 + 预设混响，
+            和 EQ 一样全局生效，切到网易云 / QQ 音乐 / B 站都按这个来。设置会记住。
+          </p>
+        </div>
+        <div class="spatial-layout">
+          <div class="spatial-cards">
+            <article class="glass-card">
+              <div class="gc-head">
+                <b>3D 环绕</b><span class="switch on" aria-hidden="true"></span>
+              </div>
+              <p>
+                调用安卓系统的 <strong>Virtualizer</strong>（虚拟环绕，挂在全局输出上）。
+                戴耳机最明显；强度越往右空间感越强、声音越「散」，觉得糊就往左收。
+              </p>
+              <div class="intensity" aria-hidden="true"><i style="width: 70%"></i></div>
+              <small>环绕强度 0–100%</small>
+            </article>
+            <article class="glass-card">
+              <div class="gc-head">
+                <b>空间混响</b><span class="tag">PresetReverb</span>
+              </div>
+              <p>给声音加一点房间或大厅的回响。和 3D 环绕一起开更明显。</p>
+              <div class="rooms" aria-hidden="true">
+                <span class="on">关闭</span><span>小房间</span><span>中厅</span><span>大音乐厅</span>
+              </div>
+            </article>
+          </div>
+          <figure class="shot shot-spatial">
+            <img src="assets/spatial.webp" alt="耳语调音 3D 环绕与空间混响设置界面截图" loading="lazy" />
+            <figcaption>3D 环绕开关、强度与空间混响（浅色主题）</figcaption>
+          </figure>
+        </div>
+        <div class="honest-note">
+          <b>要如实说的</b>
+          <p>
+            网易云的「沉浸环绕声」「超清母带」「臻音全景声」是网易云自己的解码 / 算法（还要 SVIP），
+            第三方 App 没法直接借用。这里的「3D 环绕 · 空间」是安卓系统自带的虚拟环绕 + 预设混响，
+            效果是「环绕感」，但不是网易云那个算法本身。个别机型不开放这两项，页面会标「此机型不可用」，不会假装生效。
+          </p>
+        </div>
+      </section>
+
+      <section class="section hifi-section" id="hifi">
+        <div class="section-title">
+          <span>03 / HI-FI DETAIL</span>
+          <h2>高清臻音 · 细节，清亮通透一点。</h2>
+          <p>
+            对应「高频细节、清晰通透」的听感：高频提亮、低频略收；选中时若还没开环绕，
+            会自动配一套轻度的 3D 环绕 + 小房间混响。
+          </p>
+        </div>
+        <div class="hifi-layout">
+          <figure class="shot shot-hifi">
+            <img src="assets/hifi.webp" alt="耳语调音高清臻音模式界面截图" loading="lazy" />
+            <figcaption>选中「高清臻音 · 细节」后的模式高亮</figcaption>
+          </figure>
+          <div class="hifi-copy">
+            <ul class="detail-list">
+              <li>
+                <b>曲线</b>
+                <span>减一点低频（32–125 Hz −1~−0.5）让高频更突出，2k +2、4k +2.5、8k +3、16k +2.5 把高频细节和空气感提上来。</span>
+              </li>
+              <li>
+                <b>自动搭配环绕</b>
+                <span>第一次点这个模式时，如果还没开过 3D 环绕，会自动把 3D 环绕开到 45%、空间混响设成「小房间」，并弹一条提示。</span>
+              </li>
+              <li>
+                <b>不覆盖你的设置</b>
+                <span>已经自己调过环绕（开了或选过空间），点这个模式不会覆盖；机型不支持系统环绕时只切曲线。</span>
+              </li>
+              <li>
+                <b>想更纯的细节</b>
+                <span>去「3D 环绕 · 空间」把开关关掉；听着太亮 / 发刺，把 8k、16k 往下拖一点（会自动切到「自定义」并保留其它频段）。</span>
+              </li>
+            </ul>
+            <div class="honest-note">
+              <b>要如实说的</b>
+              <p>
+                网易云「高清臻音」是网易云自己的 96kHz/24bit 解码 + 高频细节还原算法（还要 VIP），第三方 App 没法借用。
+                本 App 做的是系统全局混音上的频响整形 + 系统虚拟环绕：只能把已有音频里的高频「提上来」，
+                不能真正把丢失的高频还原回来，也不能突破音源的码率 / 采样率（比如 128kbps MP3 不会因为开了这个就变无损）。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section feel-section" id="controls">
+        <div class="section-title">
+          <span>04 / FEEL</span>
+          <h2>听感控制。</h2>
+          <p>除了曲线，还有几项直接影响耳朵舒不舒服的控制。</p>
+        </div>
+        <div class="feel-grid">
+          <article class="glass-card">
+            <h3>媒体音量</h3>
+            <p>滑块和音量键是同一个音量；页面实时显示当前百分比。</p>
+            <div class="intensity" aria-hidden="true"><i style="width: 60%"></i></div>
+            <small>当前 60%</small>
+          </article>
+          <article class="glass-card">
+            <h3>左右平衡</h3>
+            <p>侧躺只戴一只耳塞时，把声音往那只耳朵偏一点（±100，偏的那边最多衰减 40 dB）。</p>
+            <div class="balance" aria-hidden="true"><i></i></div>
+            <small>居中</small>
+          </article>
+          <article class="glass-card">
+            <h3>限幅器 <span class="switch on" aria-hidden="true"></span></h3>
+            <p>默认开：把突然的爆音压下来，护耳。</p>
+          </article>
+          <article class="glass-card">
+            <h3>小声补偿 <span class="switch on" aria-hidden="true"></span></h3>
+            <p>
+              默认开：音量低于 60% 时自动把低频和高频补回来（满量 +2 dB 左右），小声也听得清；
+              音量提上去自动退回原曲线。曲线图上用灰色虚线标出补偿后的位置。
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section shortcuts-section" id="shortcuts">
+        <div class="section-title">
+          <span>05 / SHORTCUTS</span>
+          <h2>系统快捷与耳机检测。</h2>
+        </div>
+        <div class="shortcut-list">
+          <article>
+            <h3>勿扰模式</h3>
+            <p>在 App 里直接切「优先勿扰 / 全部恢复」。首次需要去系统「勿扰模式访问权限」页授权，App 里有直达按钮。</p>
+          </article>
+          <article>
+            <h3>系统声音设置</h3>
+            <p>一键跳到系统声音设置（铃声、蓝牙、系统音效）。</p>
+          </article>
+          <article>
+            <h3>通知栏常驻</h3>
+            <p>开启后在通知栏显示「耳语调音 · 舒适音效运行中」，随时点「停止」。</p>
+          </article>
+          <article>
+            <h3>耳机检测</h3>
+            <p>页面顶部实时显示当前输出设备。没检测到耳机（外放 / 听筒）会提醒；蓝牙耳机开启时提示 LDAC / aptX 可能绕过调音，可切 AAC 再试。</p>
+          </article>
+        </div>
+        <div class="gallery">
+          <figure class="shot">
+            <img src="assets/light.webp" alt="浅色主题界面截图" loading="lazy" />
+            <figcaption>浅色主题（可切换）</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/vocaloid.webp" alt="术力口 · 听歌模式界面截图" loading="lazy" />
+            <figcaption>术力口 · 听歌模式</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/curve.webp" alt="频率曲线与听感控制界面截图" loading="lazy" />
+            <figcaption>频率曲线与听感控制</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section workflow-section" id="workflow">
+        <div class="section-title">
+          <span>06 / WORKFLOW</span>
+          <h2>怎么用，五步。</h2>
+          <p>装好之后只需要选一次模式，点一下开启。</p>
+        </div>
+        <div class="workflow-layout">
+          <div class="phone">
+            <div class="speaker"></div>
+            <div class="screen">
+              <img src="assets/hero.webp" alt="耳语调音主界面截图：开启后的状态" loading="lazy" />
+            </div>
+          </div>
+          <div class="steps-panel">
+            <article>
+              <b>01</b>
+              <div>
+                <h3>安装 APK</h3>
+                <p>Android 9（API 28）及以上；允许安装未知来源应用。</p>
+              </div>
+            </article>
+            <article>
+              <b>02</b>
+              <div>
+                <h3>插好耳机</h3>
+                <p>页面顶部会显示检测到的输出设备；外放时会有提醒。</p>
+              </div>
+            </article>
+            <article>
+              <b>03</b>
+              <div>
+                <h3>选一个模式</h3>
+                <p>按自己口味拖曲线 / 调平衡 / 开 3D 环绕。</p>
+              </div>
+            </article>
+            <article>
+              <b>04</b>
+              <div>
+                <h3>点右上「开启」</h3>
+                <p>Android 13+ 首次会问通知权限，允许后通知栏有「停止」。</p>
+              </div>
+            </article>
+            <article>
+              <b>05</b>
+              <div>
+                <h3>切到听 ASMR 的 App</h3>
+                <p>调音继续生效；不听了用通知栏「停止」或回到 App 关闭。</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section engineering">
+        <div class="section-title">
+          <span>07 / ENGINEERING</span>
+          <h2>一个原生壳 + 一页离线界面。</h2>
+          <p>
+            不依赖第三方库，也不依赖 Gradle；构建脚本直接调 aapt2 / javac / d8 / zipalign / apksigner。
+          </p>
+        </div>
+        <div class="engineer-grid">
+          <article>
+            <span>01</span>
+            <h3>全局调音</h3>
+            <p>
+              <code>DynamicsProcessing</code> 挂在音频会话 0 的全局输出混音上：10 段 EQ + 输入增益（前级 / 左右平衡）+ 限幅器。
+              帧长 20 ms（约 23 ms 延迟）。
+            </p>
+          </article>
+          <article>
+            <span>02</span>
+            <h3>不削波的前级</h3>
+            <p>
+              提升频段时自动降低前级（<code>-(最大提升 + 0.8) dB</code>），留出余量不削波；
+              进不去的机型退回旧版 <code>Equalizer</code>（左右平衡不可用），再不行标记「全局调音不可用」。
+            </p>
+          </article>
+          <article>
+            <span>03</span>
+            <h3>环绕 / 混响</h3>
+            <p>
+              <code>Virtualizer</code> + <code>PresetReverb</code>（关闭 / 小房间 / 中厅 / 大音乐厅）同样挂在全局 session 0；
+              机型不开放时标「不可用」，不假装生效。
+            </p>
+          </article>
+          <article>
+            <span>04</span>
+            <h3>离线界面与保活</h3>
+            <p>
+              <code>MainActivity</code> 是 WebView 容器，本地页面 <code>assets/index.html</code> 单文件；
+              前台服务 <code>ComfortService</code> 不播声音、不需要麦克风；配置只存本机。
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section split" id="privacy">
+        <article class="info-panel privacy">
+          <span>PRIVACY</span>
+          <h2>权限很窄，数据留在本机。</h2>
+          <p>应用没有任何联网能力，也没有账号系统。</p>
+          <ul>
+            <li>只声明 MODIFY_AUDIO_SETTINGS、FOREGROUND_SERVICE、POST_NOTIFICATIONS（Android 13+）</li>
+            <li>不播放声音、不录麦克风，只在系统音频输出上做频率处理</li>
+            <li>模式、曲线、音量、平衡、环绕等设置只存本机 WebView 的 localStorage</li>
+            <li>allowBackup="false"、fullBackupContent="false"，不参与系统自动备份</li>
+            <li>没有统计 SDK、没有账号；卸载或清除数据会丢失本地设置</li>
+          </ul>
+        </article>
+        <article class="info-panel limits">
+          <span>BOUNDARIES</span>
+          <h2>已知限制。</h2>
+          <ul>
+            <li>全局音效是 Android 的弃用但仍可用接口，机型 / ROM 差异很大；个别机型会拒绝，App 会显示「全局调音不可用」</li>
+            <li>蓝牙走 LDAC / aptX 时部分机型会绕过系统调音，切到 AAC / SBC 通常正常</li>
+            <li>极少数机型 DynamicsProcessing 的左右平衡单声道增益不可用，会提示并退回整体前级</li>
+            <li>预设曲线是按常见 ASMR 素材的听感经验调的，不是万能，可以在任意模式基础上微调</li>
+            <li>「3D 环绕」「高清臻音」不是网易云同名算法本身（见上文说明）</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="section" id="changelog">
+        <div class="section-title">
+          <span>08 / CHANGELOG</span>
+          <h2>版本与更新说明</h2>
+          <p>版本号与改动对应仓库中的 AndroidManifest.xml 与源码。</p>
+        </div>
+        <div class="split">
+          <article class="info-panel privacy">
+            <span>CURRENT · VERSION CODE 4</span>
+            <h2>v1.3</h2>
+            <ul>
+              <li>新增：「高清臻音 · 细节」模式——高频提亮（2k +2、4k +2.5、8k +3、16k +2.5），低频略收（32–125 Hz −1~−0.5）</li>
+              <li>新增：选中「高清臻音」时若还没开过环绕，自动配 45% 3D 环绕 + 小房间混响并提示；已调过环绕不覆盖；机型不支持时只切曲线</li>
+            </ul>
+          </article>
+          <article class="info-panel limits">
+            <span>PREVIOUS</span>
+            <h2>v1.2 / v1.1 / v1.0</h2>
+            <ul>
+              <li>v1.2（versionCode 3）：新增「3D 环绕 · 空间」——系统 Virtualizer 虚拟环绕（开关 + 0–100% 强度）与 PresetReverb 预设混响（关闭 / 小房间 / 中厅 / 大音乐厅），全局生效并记住设置</li>
+              <li>v1.1（versionCode 2）：新增「术力口 · 听歌」模式——低频收干净、人声区提亮、高齿音收一点；覆盖安装可保留原设置</li>
+              <li>v1.0（versionCode 1）：首个版本——DynamicsProcessing 全局 10 段 EQ、五种模式 + 自定义、媒体音量、左右平衡、限幅器、小声补偿、勿扰模式、系统声音设置、通知栏常驻、耳机检测、深浅色主题</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="section build-section" id="build">
+        <div>
+          <span>OPEN SOURCE</span>
+          <h2>源码与构建流程</h2>
+          <p>
+            仓库包含 Java 源码、单文件离线界面、免 Gradle 构建脚本，以及自动构建并发布
+            latest-apk Release 的 GitHub Actions。
+          </p>
+        </div>
+        <pre><code><span>git clone</span> https://github.com/xinglight7/asmr-comfort.git
+<span>cd</span> asmr-comfort
+
+<span># 自备签名密钥（不要提交到仓库）</span>
+export KS_PATH=/path/to/keystore.jks
+export KS_PASS=*** KEY_ALIAS=*** KEY_PASS=***
+<span>bash</span> ./build-apk.sh</code></pre>
+      </section>
+
+      <section class="cta">
+        <span>ASMR COMFORT</span>
+        <h2>戴上耳机，选一条曲线听。</h2>
+        <p>源码、自动构建和版本发布都整理在 GitHub 仓库中。</p>
+        <div>
+          <a class="cta-main" href="downloads/asmr-comfort.apk" download="asmr-comfort.apk">
+            直接下载 APK ↓
+          </a>
+          <a
+            class="cta-second"
+            href="https://github.com/xinglight7/asmr-comfort"
+            target="_blank"
+            rel="noreferrer"
+          >
+            查看 GitHub ↗
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>耳语调音 · v1.3 · com.dsh.asmr</span>
+      <a href="https://xinglight7.github.io">返回 XingLight 个人主页 →</a>
+    </footer>
+
+    <script>
+      (function () {
+        var BANDS = ["32", "64", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"];
+        var MODES = {
+          trigger: {
+            name: "触发音",
+            hint: "两头微抬、高频细节亮（8k +3、16k +2.5）；中频保持",
+            gains: [-3, -2, -1, 0, 1, 2, 2.5, 1.5, 3, 2.5],
+          },
+          mouth: {
+            name: "舔耳 · 口腔音",
+            hint: "提低频厚度（64–250 Hz +3~+4），削一点高频避免口水声发刺（8k −2、16k −3）",
+            gains: [1, 3, 4, 3, 1.5, 0.5, 1, -1, -2, -3],
+          },
+          voice: {
+            name: "人声",
+            hint: "抬清晰度（1–2 kHz +2.5~+3），砍掉轰隆的低频（32–64 Hz −3~−4）",
+            gains: [-4, -3, -1, 0, 1, 2.5, 3, 1.5, 1, 0],
+          },
+          mix: {
+            name: "综合 · 沉浸",
+            hint: "轻微「微笑曲线」，不偏科",
+            gains: [-2, -1, 0, 0.5, 0.5, 1, 1, 0.5, 1.5, 1],
+          },
+          vocaloid: {
+            name: "术力口 · 听歌",
+            hint: "低配收干净不轰头（32–125 Hz −2~−0.5），人声区提亮（1–4 kHz +1.5~+2.5），高齿音收一点（8k +0.5、16k +1）",
+            gains: [-2, -1.5, -0.5, 0, 0.5, 1.5, 2.5, 1.5, 0.5, 1],
+          },
+          hifi: {
+            name: "高清臻音 · 细节",
+            hint: "高频提亮（2k +2、4k +2.5、8k +3、16k +2.5），低频略收（32–125 Hz −1~−0.5）；选中时自动配 45% 3D 环绕 + 小房间",
+            gains: [-1, -1, -0.5, 0, 0.5, 1, 2, 2.5, 3, 2.5],
+          },
+          custom: {
+            name: "自定义",
+            hint: "自己拖一条曲线：在任意预设上改动会自动切到「自定义」并保留其余频段",
+            gains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+        };
+        var MIN_DB = -5;
+        var MAX_DB = 5;
+        var NS = "http://www.w3.org/2000/svg";
+
+        function makeCurve(svg, gains) {
+          if (!svg) return;
+          while (svg.firstChild) svg.removeChild(svg.firstChild);
+          var W = svg.viewBox.baseVal.width;
+          var H = svg.viewBox.baseVal.height;
+          var padX = 22;
+          var padY = 26;
+          var step = (W - padX * 2) / (gains.length - 1);
+          var zeroY = padY + ((MAX_DB - 0) / (MAX_DB - MIN_DB)) * (H - padY * 2);
+          var defs = document.createElementNS(NS, "defs");
+          var grad = document.createElementNS(NS, "linearGradient");
+          grad.setAttribute("id", svg.id + "-fill");
+          grad.setAttribute("x1", "0");
+          grad.setAttribute("y1", "0");
+          grad.setAttribute("x2", "0");
+          grad.setAttribute("y2", "1");
+          var s1 = document.createElementNS(NS, "stop");
+          s1.setAttribute("offset", "0");
+          s1.setAttribute("stop-color", "#6EE2CD");
+          s1.setAttribute("stop-opacity", "0.34");
+          var s2 = document.createElementNS(NS, "stop");
+          s2.setAttribute("offset", "1");
+          s2.setAttribute("stop-color", "#6EE2CD");
+          s2.setAttribute("stop-opacity", "0");
+          grad.appendChild(s1);
+          grad.appendChild(s2);
+          defs.appendChild(grad);
+          svg.appendChild(defs);
+
+          // grid lines
+          for (var gy = 0; gy <= 4; gy++) {
+            var line = document.createElementNS(NS, "line");
+            var yy = padY + (gy / 4) * (H - padY * 2);
+            line.setAttribute("x1", padX);
+            line.setAttribute("x2", W - padX);
+            line.setAttribute("y1", yy);
+            line.setAttribute("y2", yy);
+            line.setAttribute("stroke", "rgba(255,255,255,0.08)");
+            line.setAttribute("stroke-width", "1");
+            svg.appendChild(line);
+          }
+          // zero line
+          var zl = document.createElementNS(NS, "line");
+          zl.setAttribute("x1", padX);
+          zl.setAttribute("x2", W - padX);
+          zl.setAttribute("y1", zeroY);
+          zl.setAttribute("y2", zeroY);
+          zl.setAttribute("stroke", "rgba(255,255,255,0.16)");
+          zl.setAttribute("stroke-dasharray", "3 5");
+          svg.appendChild(zl);
+
+          var pts = gains.map(function (g, i) {
+            var x = padX + i * step;
+            var y = padY + ((MAX_DB - g) / (MAX_DB - MIN_DB)) * (H - padY * 2);
+            return { x: x, y: y, g: g };
+          });
+
+          // fill area under curve
+          var areaD = "M " + pts[0].x + " " + zeroY;
+          pts.forEach(function (p) {
+            areaD += " L " + p.x + " " + p.y;
+          });
+          areaD += " L " + pts[pts.length - 1].x + " " + zeroY + " Z";
+          var area = document.createElementNS(NS, "path");
+          area.setAttribute("d", areaD);
+          area.setAttribute("fill", "url(#" + svg.id + "-fill)");
+          svg.appendChild(area);
+
+          // smooth line (Catmull-Rom -> bezier)
+          function cp(i, j) {
+            return pts[i] && pts[j] ? pts[i].y - pts[j].y : 0;
+          }
+          var d = "M " + pts[0].x + " " + pts[0].y;
+          for (var i = 0; i < pts.length - 1; i++) {
+            var p0 = pts[i - 1] || pts[i];
+            var p1 = pts[i];
+            var p2 = pts[i + 1];
+            var p3 = pts[i + 2] || p2;
+            var c1x = p1.x + (p2.x - p0.x) / 6;
+            var c1y = p1.y + (p2.y - p0.y) / 6;
+            var c2x = p2.x - (p3.x - p1.x) / 6;
+            var c2y = p2.y - (p3.y - p1.y) / 6;
+            d += " C " + c1x.toFixed(1) + " " + c1y.toFixed(1) + ", " + c2x.toFixed(1) + " " + c2y.toFixed(1) + ", " + p2.x.toFixed(1) + " " + p2.y.toFixed(1);
+          }
+          var path = document.createElementNS(NS, "path");
+          path.setAttribute("d", d);
+          path.setAttribute("fill", "none");
+          path.setAttribute("stroke", "#6EE2CD");
+          path.setAttribute("stroke-width", "2.5");
+          path.setAttribute("stroke-linecap", "round");
+          svg.appendChild(path);
+
+          pts.forEach(function (p) {
+            var c = document.createElementNS(NS, "circle");
+            c.setAttribute("cx", p.x);
+            c.setAttribute("cy", p.y);
+            c.setAttribute("r", "4");
+            c.setAttribute("fill", "#0B1014");
+            c.setAttribute("stroke", "#6EE2CD");
+            c.setAttribute("stroke-width", "2");
+            svg.appendChild(c);
+            if (p.g !== 0) {
+              var t = document.createElementNS(NS, "text");
+              t.setAttribute("x", p.x);
+              t.setAttribute("y", p.g > 0 ? p.y - 10 : p.y + 18);
+              t.setAttribute("fill", "rgba(231,239,241,0.78)");
+              t.setAttribute("font-size", "11");
+              t.setAttribute("text-anchor", "middle");
+              t.textContent = (p.g > 0 ? "+" : "") + p.g;
+              svg.appendChild(t);
+            }
+          });
+        }
+
+        function renderGainBars(gains) {
+          var wrap = document.getElementById("gainBars");
+          if (!wrap) return;
+          wrap.innerHTML = "";
+          gains.forEach(function (g, i) {
+            var cell = document.createElement("div");
+            cell.className = "gain-cell";
+            var bar = document.createElement("span");
+            bar.className = "gain-bar";
+            var h = Math.max(Math.abs(g) / MAX_DB, 0.04) * 50;
+            bar.style.height = h + "%";
+            bar.style.top = "auto";
+            if (g < 0) {
+              bar.classList.add("neg");
+              bar.style.bottom = "50%";
+            } else {
+              bar.style.bottom = "auto";
+              bar.style.top = "50%";
+            }
+            cell.appendChild(bar);
+            var label = document.createElement("small");
+            label.textContent = BANDS[i];
+            cell.appendChild(label);
+            wrap.appendChild(cell);
+          });
+        }
+
+        function showMode(svg, mode) {
+          var m = MODES[mode];
+          if (!m) return;
+          makeCurve(svg, m.gains);
+        }
+
+        var heroSvg = document.getElementById("heroCurve");
+        var exSvg = document.getElementById("exCurve");
+        var tabs = document.querySelectorAll("#modeTabs button");
+        var exName = document.getElementById("exName");
+        var exHint = document.getElementById("exHint");
+        var heroName = document.getElementById("heroModeName");
+        var heroNote = document.getElementById("heroModeNote");
+
+        function select(mode) {
+          var m = MODES[mode];
+          if (!m) return;
+          makeCurve(heroSvg, m.gains);
+          makeCurve(exSvg, m.gains);
+          renderGainBars(m.gains);
+          if (exName) exName.textContent = m.name;
+          if (exHint) exHint.textContent = m.hint;
+          if (heroName) heroName.textContent = m.name;
+          if (heroNote) heroNote.textContent = m.hint;
+          tabs.forEach(function (b) {
+            b.setAttribute("aria-selected", b.dataset.mode === mode ? "true" : "false");
+          });
+        }
+
+        tabs.forEach(function (b) {
+          b.addEventListener("click", function () {
+            select(b.dataset.mode);
+          });
+        });
+
+        // 进入视口后再画第二条曲线，避免首屏多一次布局
+        select("trigger");
+      })();
+    </script>
+  </body>
+</html>

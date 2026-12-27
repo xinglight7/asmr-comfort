@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" id="metaTheme" content="#0B1014">
+<title>耳语调音</title>
+<style>
+/* ============================================================
+   耳语调音 · 深墨绿底 + 柔青强调色；支持浅色
+   ============================================================ */
+:root{
+  --bg:#0B1014; --card:#121B21; --card2:#18242C; --card3:#22323D;
+  --line:#243541; --line2:#344955;
+  --tx:#E7EFF1; --dim:#8FA3AC; --dim2:#6E838D;
+  --acc:#6EE2CD; --acc-ink:#05221E; --acc-soft:rgba(110,226,205,.13); --acc-line:rgba(110,226,205,.45);
+  --warn:#F2B45E; --warn-soft:rgba(242,180,94,.12);
+  --bad:#F0786A; --bad-soft:rgba(240,120,106,.13);
+  --grid:rgba(255,255,255,.07);
+  --radius:20px;
+}
+html[data-theme="light"]{
+  --bg:#F2F6F6; --card:#FFFFFF; --card2:#EAF1F1; --card3:#D9E5E5;
+  --line:#D1DEDE; --line2:#B4C6C6;
+  --tx:#132326; --dim:#576E73; --dim2:#70868B;
+  --acc:#0E8E7A; --acc-ink:#FFFFFF; --acc-soft:rgba(14,142,122,.10); --acc-line:rgba(14,142,122,.42);
+  --warn:#8F5600; --warn-soft:rgba(143,86,0,.10);
+  --bad:#B83A2E; --bad-soft:rgba(184,58,46,.10);
+  --grid:rgba(19,35,38,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  background:var(--bg);color:var(--tx);
+  font:15px/1.5 -apple-system,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;
+  letter-spacing:.1px;-webkit-font-smoothing:antialiased;
+  overscroll-behavior:none;transition:background .25s,color .25s;
+}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
+[hidden]{display:none!important}
+svg{display:block}
+#app{max-width:520px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom));}
+
+/* 顶栏 */
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;min-height:44px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;letter-spacing:.3px}
+.brand svg{width:26px;height:26px;color:var(--acc)}
+.iconbtn{width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--dim);transition:background .15s}
+.iconbtn svg{width:20px;height:20px}
+.iconbtn .ic-sun{display:none}
+html[data-theme="light"] .iconbtn .ic-sun{display:block}
+html[data-theme="light"] .iconbtn .ic-moon{display:none}
+
+/* 卡片 */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+
+/* 顶部状态卡 */
+.heroMain{display:flex;align-items:center;gap:12px}
+.hero .info{flex:1;min-width:0}
+.devpill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:999px;background:var(--card2);color:var(--dim);font-size:12px;max-width:100%}
+.devpill svg{width:15px;height:15px;flex:none}
+.devpill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero h1{font-size:20px;line-height:1.3;margin:7px 0 2px;font-weight:700}
+.hero .sub{color:var(--dim);font-size:13px;line-height:1.45}
+.hero .eng{margin-top:4px;font-size:11.5px;color:var(--dim2);min-height:0}
+.power{flex:none;width:78px;height:78px;border-radius:50%;background:var(--card2);border:1px solid var(--line2);color:var(--dim);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  transition:background .18s,color .18s,border-color .18s,box-shadow .18s,transform .1s}
+.power svg{width:28px;height:28px}
+.power span{font-size:11px;font-weight:600;letter-spacing:.5px}
+.power:active{transform:scale(.96)}
+.power[aria-checked="true"]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);box-shadow:0 0 0 6px var(--acc-soft)}
+.power:disabled{opacity:.4}
+.callout{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:12.5px;line-height:1.55;background:var(--card2);color:var(--dim)}
+.callout.warn{background:var(--warn-soft);color:var(--warn)}
+.callout.bad{background:var(--bad-soft);color:var(--bad)}
+.callout.info{background:var(--acc-soft);color:var(--tx)}
+
+/* 分区标题 */
+.sect{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 4px 8px;min-height:32px}
+.sect h2{font-size:13px;font-weight:600;color:var(--dim);letter-spacing:.6px;margin:0}
+.sect small{font-size:12px;color:var(--dim2)}
+.mini{min-height:32px;padding:0 11px;border-radius:10px;font-size:12px;color:var(--dim);background:var(--card);border:1px solid var(--line)}
+
+/* 模式 */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mode{min-height:62px;padding:11px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);
+  display:flex;flex-direction:column;justify-content:center;gap:2px;transition:border-color .15s,background .15s}
+.mode b{font-size:15px;font-weight:600}
+.mode span{font-size:12px;color:var(--dim)}
+.mode.on{border-color:var(--acc-line);background:var(--acc-soft)}
+.mode.on b{color:var(--acc)}
+.modes .mode:nth-child(n+5){grid-column:1 / -1}
+
+/* 曲线 */
+.curvebox{margin:0 0 4px}
+#curve{display:block;width:100%;height:212px;touch-action:none}
+.compnote{margin:0 2px 6px;font-size:12px;color:var(--dim2);min-height:18px;line-height:1.5}
+.compnote.on{color:var(--acc)}
+.bandbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bandinfo{flex:1;text-align:center;min-width:0}
+.bandinfo b{display:block;font-size:16px;font-weight:600;line-height:1.25;font-variant-numeric:tabular-nums}
+.bandinfo span{display:block;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stepbtn{flex:none;width:54px;height:44px;border-radius:14px;background:var(--card2);border:1px solid var(--line);
+  display:grid;place-items:center;font-size:22px;line-height:1;font-weight:500;color:var(--tx);transition:background .15s}
+.stepbtn:active{background:var(--card3)}
+.hint{margin:10px 0 0;font-size:12px;color:var(--dim2);line-height:1.55}
+
+/* 行与控件 */
+.ctl{padding:12px 0;border-top:1px solid var(--line)}
+.ctl:first-child{border-top:0;padding-top:2px}
+.ctl:last-child{padding-bottom:2px}
+.ctl.row{display:flex;align-items:center;gap:10px}
+.ctl .grow{flex:1;min-width:0}
+.ctl b{font-size:15px;font-weight:600}
+.ctl p{margin:2px 0 0;font-size:12px;color:var(--dim);line-height:1.5}
+.ctl-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.ctl-head .val{font-size:13px;font-weight:600;color:var(--acc);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:2px 0 0;padding:0;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:var(--card3)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;
+  background:var(--acc);border:3px solid var(--card);margin-top:-10px;box-shadow:0 0 0 1px var(--acc-line)}
+input[type=range]:disabled{opacity:.45}
+
+.sw{flex:none;position:relative;width:52px;height:44px}
+.sw::before{content:'';position:absolute;left:2px;right:2px;top:8px;height:28px;border-radius:999px;background:var(--card3);transition:background .18s}
+.sw::after{content:'';position:absolute;top:11px;left:5px;width:22px;height:22px;border-radius:50%;background:var(--dim);transition:transform .18s,background .18s}
+.sw[aria-checked="true"]::before{background:var(--acc)}
+.sw[aria-checked="true"]::after{transform:translateX(20px);background:var(--acc-ink)}
+.sw.dim{opacity:.45}
+
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;min-height:40px;min-width:64px;padding:0 8px;border-radius:12px;background:var(--card2);color:var(--dim);font-size:13px;font-weight:600;text-align:center;box-shadow:inset 0 0 0 1px var(--line)}
+.seg button.on{background:var(--acc-soft);color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc-line)}
+.seg button:disabled{opacity:.4}
+.linkrow{display:flex;align-items:center;gap:10px;width:100%;min-height:44px}
+.linkrow .chev{color:var(--dim2);font-size:20px;line-height:1;flex:none}
+.pillbtn{flex:none;min-height:40px;padding:0 16px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-weight:600;font-size:14px;text-align:center}
+
+.note{margin:18px 4px 0;font-size:12px;line-height:1.65;color:var(--dim2)}
+.note p{margin:0 0 6px}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/>
+      </svg>
+      <span>耳语调音</span>
+    </div>
+    <button class="iconbtn" id="btnTheme" aria-label="切换深浅色">
+      <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </header>
+
+  <section class="card hero">
+    <div class="heroMain">
+      <div class="info">
+        <div class="devpill" id="devPill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/>
+          </svg>
+          <span id="devText">检查耳机中…</span>
+        </div>
+        <h1 id="heroTitle">调音未开启</h1>
+        <div class="sub" id="heroSub">选好模式后点右边开启</div>
+        <div class="eng" id="engLine"></div>
+      </div>
+      <button class="power" id="master" role="switch" aria-checked="false" aria-label="开启调音">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 2.5v9"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>
+        </svg>
+        <span id="masterTxt">开启</span>
+      </button>
+    </div>
+    <div id="callouts"></div>
+  </section>
+
+  <div class="sect"><h2>模式</h2><small>选一个最接近你在听的</small></div>
+  <div class="modes" id="modes">
+    <button class="mode" data-mode="trigger"><b>触发音</b><span>敲击 · 刷麦 · 刮擦</span></button>
+    <button class="mode" data-mode="mouth"><b>舔耳 · 口腔音</b><span>舔耳 · 口水 · 湿润</span></button>
+    <button class="mode" data-mode="voice"><b>人声</b><span>低语 · 角色扮演</span></button>
+    <button class="mode" data-mode="mix"><b>综合 · 沉浸</b><span>什么都听一点</span></button>
+    <button class="mode" data-mode="vocaloid"><b>术力口 · 听歌</b><span>Vocaloid · 人声清亮不刺耳</span></button>
+    <button class="mode" data-mode="hifi"><b>高清臻音 · 细节</b><span>高频细节 + 清晰感 · 自动配轻度环绕</span></button>
+    <button class="mode" data-mode="custom"><b>自定义</b><span>自己拖一条曲线</span></button>
+  </div>
+
+  <div class="sect"><h2>频率曲线</h2><button class="mini" id="resetCurve" hidden>曲线归零</button></div>
+  <section class="card">
+    <div class="curvebox">
+      <canvas id="curve" role="img" aria-label="10 段频率曲线：左右点选频段，上下拖动调增益"></canvas>
+    </div>
+    <div class="compnote" id="compNote"></div>
+    <div class="bandbar">
+      <button class="stepbtn" id="bandMinus" aria-label="降低选中频段">−</button>
+      <div class="bandinfo"><b id="selBand">1 kHz</b><span id="selVal">0.0 dB · 清晰度</span></div>
+      <button class="stepbtn" id="bandPlus" aria-label="提高选中频段">+</button>
+    </div>
+    <p class="hint">在曲线上点选频段，上下拖动调高低；两侧的 − + 每次调 0.5 dB。在预设上拖动会自动切到「自定义」。</p>
+  </section>
+
+  <div class="sect"><h2>听感</h2></div>
+  <section class="card">
+    <div class="ctl">
+      <div class="ctl-head"><b>媒体音量</b><span class="val" id="volVal">—</span></div>
+      <input type="range" id="volRange" min="0" max="100" step="1" value="60" aria-label="媒体音量">
+      <p>和按音量键调的是同一个音量。</p>
+    </div>
+    <div class="ctl">
+      <div class="ctl-head"><b>左右平衡</b><span class="val" id="balVal">居中</span></div>
+      <input type="range" id="balRange" min="-100" max="100" step="5" value="0" aria-label="左右平衡">
+      <p>侧躺着只听一只耳塞时，可以往那只耳朵偏一点。</p>
+    </div>
+    <div class="ctl row">
+      <div class="grow"><b>限幅器</b><p>把突然的爆音压下来，保护耳朵。</p></div>
+      <button class="sw" role="switch" aria-checked="true" id="limSw" aria-label="限幅器"></button>
+    </div>
+    <div class="ctl row">
+      <div class="grow"><b>小声补偿</b><p>音量调小后自动补一点低频和高频，小声也听得清。</p></div>
+      <button class="sw" role="switch" aria-checked="true" id="compSw" aria-label="小声补偿"></button>
+    </div>
+  </section>
+
+  <div class="sect"><h2>3D 环绕 · 空间</h2><small>像网易云那种环绕感</small></div>
+  <section class="card">
+    <div class="ctl row">
+      <div class="grow"><b>3D 环绕</b><p>系统虚拟环绕：声音从四周包过来，戴耳机效果最明显。</p></div>
+      <button class="sw" role="switch" aria-checked="false" id="spatialSw" aria-label="3D 环绕"></button>
+    </div>
+    <div class="ctl">
+      <div class="ctl-head"><b>环绕强度</b><span class="val" id="spatialVal">70%</span></div>
+      <input type="range" id="spatialRange" min="0" max="100" step="5" value="70" aria-label="环绕强度">
+      <p id="spatialTip">越往右空间感越强、声音越「散」；觉得糊就往左收一点。</p>
+    </div>
+    <div class="ctl">
+      <div class="ctl-head"><b>空间混响</b><span class="val" id="spaceVal">关闭</span></div>
+      <div class="seg" id="spaceSeg" style="margin-top:6px">
+        <button data-space="off">关闭</button>
+        <button data-space="smallroom">小房间</button>
+        <button data-space="mediumhall">中厅</button>
+        <button data-space="largehall">大音乐厅</button>
+      </div>
+      <p id="spaceTip">给声音加一点房间/大厅的回响，像在空旷的地方听。开着 3D 环绕再加一点更明显。</p>
+    </div>
+  </section>
+
+  <div class="sect"><h2>系统</h2></div>
+  <section class="card">
+    <div class="ctl row">
+      <div class="grow"><b>勿扰模式</b><p id="dndSub">…</p></div>
+      <button class="sw" role="switch" aria-checked="false" id="dndSw" aria-label="勿扰模式"></button>
+    </div>
+    <div class="ctl" id="dndGrantWrap" hidden>
+      <button class="linkrow" id="btnDndGrant">
+        <div class="grow"><b>去开启勿扰权限</b><p>打开系统的「勿扰模式访问权限」页</p></div>
+        <span class="chev">›</span>
+      </button>
+    </div>
+    <div class="ctl" id="notifRow" hidden>
+      <div class="ctl row" style="padding:12px 0;border-top:1px solid var(--line)">
+        <div class="grow"><b>允许通知</b><p>调音运行时会在通知栏显示一条，方便随时停止。</p></div>
+        <button class="pillbtn" id="btnNotif">允许</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <button class="linkrow" id="btnSound">
+        <div class="grow"><b>系统声音设置</b><p>铃声、蓝牙、音效等系统选项</p></div>
+        <span class="chev">›</span>
+      </button>
+    </div>
+  </section>
+
+  <footer class="note">
+    <p>调音只改频率和左右平衡，不播放声音、不录麦克风；听歌看视频的 App 不用改设置。</p>
+    <p>开启后回到桌面、按返回键都不会停，通知栏常有「停止」；从最近任务里划掉这个 App 也会停。</p>
+    <p>蓝牙耳机如果走在 LDAC / aptX 上，有些机型会绕过系统调音，可以在蓝牙设置里改成 AAC 再试。</p>
+    <p>「3D 环绕 · 空间」用的是安卓系统自带的虚拟环绕和预设混响，和网易云的「环绕声」不是同一个算法，只是同样让声音从四周包过来；个别机型不开放这两项，页面会标注不可用。</p>
+    <p>护耳小提示：音量尽量别超过 60%，听 60 分钟左右歇一会儿。</p>
+  </footer>
+
+</div>
+<script>
+(function(){
+  'use strict';
+
+  var BAND_HZ   = [32,64,125,250,500,1000,2000,4000,8000,16000];
+  var BAND_NUM  = ['32','64','125','250','500','1k','2k','4k','8k','16k'];
+  var BAND_NAME = ['32 Hz','64 Hz','125 Hz','250 Hz','500 Hz','1 kHz','2 kHz','4 kHz','8 kHz','16 kHz'];
+  var BAND_DESC = ['超低频 · 环境震动','低频 · 闷响 / 呼吸','中低频 · 厚度','低中频 · 温暖 / 浑浊','中频 · 身体感',
+                   '中高频 · 清晰度','高频 · 细节 / 耳语','高频 · 贴近感 / 齿音','极高频 · 空气感 / 沙沙声','极高频 · 丝滑感 / 水声'];
+  var PRESETS = {
+    trigger: { name:'触发音',       gains:[-3,-2,-1,0,1,2,2.5,1.5,3,2.5] },
+    mouth:   { name:'舔耳 · 口腔音', gains:[1,3,4,3,1.5,0.5,1,-1,-2,-3] },
+    voice:   { name:'人声',         gains:[-4,-3,-1,0,1,2.5,3,1.5,1,0] },
+    mix:     { name:'综合 · 沉浸',  gains:[-2,-1,0,0.5,0.5,1,1,0.5,1.5,1] },
+    vocaloid:{ name:'术力口 · 听歌', gains:[-2,-1.5,-0.5,0,0.5,1.5,2.5,1.5,0.5,1] },
+    hifi:    { name:'高清臻音 · 细节', gains:[-1,-1,-0.5,0,0.5,1,2,2.5,3,2.5] },
+    custom:  { name:'自定义',       gains:[0,0,0,0,0,0,0,0,0,0] }
+  };
+  // 小声补偿满量（音量 0% 时叠加的 dB），音量 60% 及以上为 0
+  var COMP = [2,2.2,1.8,1.0,0.4,0,0.2,0.6,1.2,1.6];
+  var MIN_DB = -10, MAX_DB = 10, N = BAND_HZ.length;
+  var KEY = 'asmr-comfort.v1';
+  var FALLBACK = { '--acc':'#6EE2CD','--acc-soft':'rgba(110,226,205,.13)','--acc-line':'rgba(110,226,205,.45)',
+    '--line':'#243541','--line2':'#344955','--grid':'rgba(255,255,255,.07)','--dim2':'#6E838D','--tx':'#E7EFF1','--card3':'#22323D' };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var clamp = function(v,a,b){ return v<a?a:(v>b?b:v); };
+  var clampDb = function(v){ return clamp(Math.round(v*2)/2, MIN_DB, MAX_DB); };
+  var fmtDb = function(v){ return (v>0?'+':'') + v.toFixed(1) + ' dB'; };
+
+  var prefs = { theme:'dark', mode:'trigger', custom:[0,0,0,0,0,0,0,0,0,0], customOwned:false, balance:0, limiter:true, loudComp:true, spatial:{ v:false, s:70, r:'off' } };
+  var nat = { engine:'unknown', active:false, error:'', bands:0, volume:{percent:60, fixed:false}, device:{kind:'unknown', name:''}, dnd:{access:false, on:false} };
+  var active = false;
+  var selBand = 5;
+  var drag = null;
+  var volDragging = false, pushTimer = 0, askedNotif = false;
+  var col = {};
+  var cv = $('curve');
+
+  function hasNative(){ return (typeof Native !== 'undefined') && Native; }
+
+  /* ---------------- 偏好读写 ---------------- */
+  function loadPrefs(){
+    try {
+      var raw = localStorage.getItem(KEY); if (!raw) return;
+      var p = JSON.parse(raw);
+      if (p.theme === 'light' || p.theme === 'dark') prefs.theme = p.theme;
+      if (PRESETS[p.mode]) prefs.mode = p.mode;
+      if (Array.isArray(p.custom) && p.custom.length === N) prefs.custom = p.custom.map(function(v){ return clampDb(Number(v) || 0); });
+      if (typeof p.customOwned === 'boolean') prefs.customOwned = p.customOwned;
+      if (typeof p.balance === 'number') prefs.balance = clamp(Math.round(p.balance), -100, 100);
+      if (typeof p.limiter === 'boolean') prefs.limiter = p.limiter;
+      if (typeof p.loudComp === 'boolean') prefs.loudComp = p.loudComp;
+      if (p.spatial && typeof p.spatial === 'object') {
+        prefs.spatial.v = !!p.spatial.v;
+        prefs.spatial.s = clamp(Math.round(Number(p.spatial.s) || 70), 0, 100);
+        var rr = p.spatial.r;
+        prefs.spatial.r = (rr === 'smallroom' || rr === 'mediumhall' || rr === 'largehall' || rr === 'plate') ? rr : 'off';
+      }
+    } catch (e) {}
+  }
+  function savePrefs(){
+    try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+
+  /* ---------------- 主题与颜色 ---------------- */
+  function cssVar(name){
+    var v = '';
+    try { v = getComputedStyle(document.documentElement).getPropertyValue(name).trim(); } catch (e) {}
+    return v || FALLBACK[name] || '#888888';
+  }
+  function readColors(){
+    col = { acc:cssVar('--acc'), accSoft:cssVar('--acc-soft'), accLine:cssVar('--acc-line'),
+            line:cssVar('--line'), line2:cssVar('--line2'), grid:cssVar('--grid'),
+            dim2:cssVar('--dim2'), tx:cssVar('--tx'), card3:cssVar('--card3') };
+  }
+  function applyTheme(){
+    document.documentElement.setAttribute('data-theme', prefs.theme);
+    var m = document.getElementById('metaTheme');
+    if (m) m.setAttribute('content', prefs.theme === 'light' ? '#F2F6F6' : '#0B1014');
+    try { if (window.AndroidBridge && AndroidBridge.setTheme) AndroidBridge.setTheme(prefs.theme); } catch (e) {}
+    readColors();
+  }
+
+  /* ---------------- 曲线计算 ---------------- */
+  function baseGains(){ return prefs.mode === 'custom' ? prefs.custom : PRESETS[prefs.mode].gains; }
+  function compT(){
+    if (!prefs.loudComp) return 0;
+    var pct = (nat.volume && typeof nat.volume.percent === 'number') ? nat.volume.percent : 100;
+    return clamp((60 - pct) / 60, 0, 1);
+  }
+  function compGains(){
+    var t = compT(); if (t <= 0) return null;
+    return COMP.map(function(v){ return v * t; });
+  }
+  function effectiveGains(){
+    var b = baseGains(), c = compGains();
+    return b.map(function(g,i){ return clampDb(g + (c ? c[i] : 0)); });
+  }
+
+  /* ---------------- 与原生交互 ---------------- */
+  function readState(){
+    if (!hasNative() || !Native.state) return nat;
+    try {
+      var s = JSON.parse(Native.state());
+      if (s && typeof s === 'object') nat = s;
+    } catch (e) {}
+    return nat;
+  }
+  function push(){
+    savePrefs();
+    if (hasNative() && Native.apply) {
+      try {
+        var s = JSON.parse(Native.apply(JSON.stringify(effectiveGains()), prefs.balance / 100, !!prefs.limiter, !!active,
+          JSON.stringify({ v: !!prefs.spatial.v, s: prefs.spatial.s, r: prefs.spatial.r })));
+        if (s && typeof s === 'object') nat = s;
+        active = !!nat.active;
+      } catch (e) {}
+    }
+    render();
+  }
+  function pushSoon(){
+    if (pushTimer) return;
+    pushTimer = setTimeout(function(){ pushTimer = 0; push(); }, 40);
+  }
+  function flushPush(){
+    if (pushTimer) { clearTimeout(pushTimer); pushTimer = 0; }
+    push();
+  }
+  function toast(msg){
+    try { if (hasNative() && Native.toast) { Native.toast(msg); return; } } catch (e) {}
+  }
+  function openSettings(page){
+    try { if (hasNative() && Native.openSettings) Native.openSettings(page); } catch (e) {}
+  }
+
+  /* ---------------- 渲染：顶部 ---------------- */
+  var lastCallouts = '';
+  function renderCallouts(list){
+    var sig = JSON.stringify(list);
+    if (sig === lastCallouts) return;
+    lastCallouts = sig;
+    var box = $('callouts');
+    box.innerHTML = '';
+    for (var i = 0; i < list.length; i++) {
+      var d = document.createElement('div');
+      d.className = 'callout ' + list[i][0];
+      d.textContent = list[i][1];
+      box.appendChild(d);
+    }
+  }
+  var DEV_NAME = { bt:'蓝牙耳机', wired:'有线耳机', usb:'USB 耳机', speaker:'外放', earpiece:'听筒', other:'音频设备', unknown:'没有检测到输出设备' };
+
+  function renderHero(){
+    var eng = nat.engine || 'unknown';
+    var dev = nat.device || {};
+    var kind = dev.kind || 'unknown';
+    var devTxt = DEV_NAME[kind] || DEV_NAME.unknown;
+    if (dev.name && (kind === 'bt' || kind === 'wired' || kind === 'usb' || kind === 'other')) devTxt += ' · ' + dev.name;
+    $('devText').textContent = devTxt;
+
+    var engNone = eng === 'none';
+    var title, sub;
+    if (engNone) { title = '全局调音不可用'; sub = '这台手机没有开放全局音效；音量、平衡、勿扰和系统快捷仍然能用。'; }
+    else if (active) { title = '调音已开启'; sub = (prefs.mode === 'vocaloid' || prefs.mode === 'hifi') ? '切到听歌的 App 就好，调音在后台保持' : '切到听 ASMR 的 App 就好，调音在后台保持'; }
+    else { title = '调音未开启'; sub = '选好模式后点右边开启'; }
+    $('heroTitle').textContent = title;
+    $('heroSub').textContent = sub;
+
+    var engLine = '';
+    if (eng === 'dp') engLine = '全局调音 · DynamicsProcessing' + (nat.bands ? ' · ' + nat.bands + ' 段' : '');
+    else if (eng === 'legacy') engLine = '全局调音 · 旧版均衡器（按就近频段近似，左右平衡不可用）';
+    else if (eng === 'none') engLine = '全局调音 · 不可用';
+    $('engLine').textContent = engLine;
+
+    var m = $('master');
+    m.disabled = engNone;
+    m.setAttribute('aria-checked', active ? 'true' : 'false');
+    $('masterTxt').textContent = active ? '已开启' : '开启';
+
+    var list = [];
+    if (engNone) list.push(['bad', '这台手机没有开放全局调音：' + (nat.error || '系统拒绝了音频效果')]);
+    else if (nat.error && active) list.push(['warn', nat.error]);
+    if (kind === 'speaker' || kind === 'earpiece') list.push(['warn', '没检测到耳机，调音会作用在外放上，注意别开太大声。']);
+    if (kind === 'bt' && active) list.push(['info', '蓝牙耳机若走在 LDAC / aptX 上，有些机型会绕过调音；没听出变化时可在蓝牙设置里切到 AAC 再试。']);
+    renderCallouts(list);
+  }
+
+  /* ---------------- 渲染：模式 / 频段 / 控件 / 系统 ---------------- */
+  function renderModes(){
+    var btns = document.querySelectorAll('.mode');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute('data-mode') === prefs.mode;
+      btns[i].classList.toggle('on', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    $('resetCurve').hidden = prefs.mode !== 'custom';
+  }
+
+  function renderBandInfo(){
+    var g = clampDb(baseGains()[selBand]);
+    $('selBand').textContent = BAND_NAME[selBand];
+    $('selVal').textContent = fmtDb(g) + ' · ' + BAND_DESC[selBand];
+  }
+
+  function renderCompNote(){
+    var el = $('compNote');
+    var pct = Math.round((nat.volume && typeof nat.volume.percent === 'number') ? nat.volume.percent : 100);
+    if (!prefs.loudComp) { el.textContent = '小声补偿已关闭'; el.className = 'compnote'; return; }
+    var t = compT();
+    if (t > 0.02) {
+      var mx = Math.max.apply(null, COMP) * t;
+      el.textContent = '小声补偿已生效：低频和高频最多 +' + mx.toFixed(1) + ' dB（当前音量 ' + pct + '%）';
+      el.className = 'compnote on';
+    } else {
+      el.textContent = '小声补偿待命：音量低于 60% 时自动生效（当前 ' + pct + '%）';
+      el.className = 'compnote';
+    }
+  }
+
+  function renderControls(){
+    var vol = nat.volume || {};
+    var fixed = !!vol.fixed;
+    var vpct = typeof vol.percent === 'number' ? Math.round(vol.percent) : 50;
+    vpct = clamp(vpct, 0, 100);
+    $('volRange').disabled = fixed;
+    if (!volDragging) $('volRange').value = String(vpct);
+    $('volVal').textContent = fixed ? '系统固定' : vpct + '%';
+
+    // 旧版 Equalizer / 全局调音不可用时，左右平衡用不了
+    var noBal = nat.engine === 'legacy' || nat.engine === 'none';
+    $('balRange').disabled = noBal;
+    $('balRange').value = String(prefs.balance);
+    $('balVal').textContent = noBal
+      ? '此机型不可用'
+      : (prefs.balance === 0 ? '居中' : ((prefs.balance > 0 ? '偏右 ' : '偏左 ') + Math.abs(prefs.balance)));
+
+    $('limSw').setAttribute('aria-checked', prefs.limiter ? 'true' : 'false');
+    $('compSw').setAttribute('aria-checked', prefs.loudComp ? 'true' : 'false');
+    renderSpatial();
+  }
+
+  var SPACE_NAME = { off:'关闭', smallroom:'小房间', mediumhall:'中厅', largehall:'大音乐厅', plate:'板式混响' };
+  function renderSpatial(){
+    var sp = nat.spatial || {};
+    var canV = sp.canVirt !== false;
+    var canR = sp.canRev !== false;
+    $('spatialSw').setAttribute('aria-checked', prefs.spatial.v ? 'true' : 'false');
+    $('spatialSw').classList.toggle('dim', !canV);
+    $('spatialRange').disabled = !canV || !prefs.spatial.v;
+    $('spatialRange').value = String(prefs.spatial.s);
+    $('spatialVal').textContent = canV ? prefs.spatial.s + '%' : '此机型不可用';
+    if (!canV) $('spatialTip').textContent = '这台手机的系统不开放虚拟环绕。';
+    else if (!prefs.spatial.v) $('spatialTip').textContent = '打开「3D 环绕」后才会生效；越往右空间感越强。';
+    else $('spatialTip').textContent = '已开启：越往右空间感越强、声音越「散」；觉得糊就往左收一点。';
+    $('spaceVal').textContent = canR ? (SPACE_NAME[prefs.spatial.r] || '关闭') : '此机型不可用';
+    var seg = $('spaceSeg').querySelectorAll('button');
+    for (var i = 0; i < seg.length; i++) {
+      var on = seg[i].getAttribute('data-space') === prefs.spatial.r;
+      seg[i].classList.toggle('on', on);
+      seg[i].disabled = !canR;
+    }
+    $('spaceTip').textContent = canR ? '给声音加一点房间/大厅的回响，像在空旷的地方听。开着 3D 环绕再加一点更明显。' : '这台手机的系统不开放预设混响。';
+  }
+
+  function renderSystem(){
+    var dnd = nat.dnd || {};
+    $('dndSw').setAttribute('aria-checked', (dnd.access && dnd.on) ? 'true' : 'false');
+    $('dndSw').classList.toggle('dim', !dnd.access);
+    $('dndSub').textContent = !dnd.access
+      ? '需要先授予「勿扰模式访问权限」'
+      : (dnd.on ? '已开启：只放行闹钟和允许的联系人' : '关：所有通知正常提醒');
+    $('dndGrantWrap').hidden = !!dnd.access;
+
+    $('notifRow').hidden = !notifMissing();
+  }
+
+  function render(){
+    renderHero();
+    renderModes();
+    renderBandInfo();
+    renderCompNote();
+    renderControls();
+    renderSystem();
+    drawCurve();
+  }
+
+  /* ---------------- 画曲线 ---------------- */
+  function roundRect(ctx, x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r);
+    ctx.lineTo(x + w, y + h - r); ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+    ctx.lineTo(x + r, y + h); ctx.arcTo(x, y + h, x, y + h - r, r);
+    ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r);
+    ctx.closePath();
+  }
+
+  function curvePoints(gains, X, Y){
+    var pts = [], steps = 12, i, s;
+    var P = function(idx){ idx = clamp(idx, 0, N - 1); return [X(idx), Y(clamp(gains[idx], MIN_DB, MAX_DB))]; };
+    for (i = 0; i < N - 1; i++) {
+      var p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2);
+      for (s = 0; s < steps; s++) {
+        var t = s / steps, t2 = t * t, t3 = t2 * t;
+        pts.push([
+          0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+          0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)
+        ]);
+      }
+    }
+    pts.push(P(N - 1));
+    return pts;
+  }
+
+  function drawCurve(){
+    if (!cv || !cv.getContext) return;
+    var ctx = null;
+    try { ctx = cv.getContext('2d'); } catch (e) {}
+    if (!ctx) return;
+    var cssW = cv.clientWidth || 320;
+    var cssH = cv.clientHeight || 212;
+    var dpr = window.devicePixelRatio || 1;
+    var pw = Math.round(cssW * dpr), ph = Math.round(cssH * dpr);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+    if (ctx.setTransform) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    else if (ctx.scale) ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, cssW, cssH);
+
+    var padL = 12, padR = 12, top = 12, bottom = 24;
+    var W = cssW - padL - padR, H = cssH - top - bottom;
+    var X = function(i){ return padL + W * i / (N - 1); };
+    var Y = function(g){ return top + (1 - (g - MIN_DB) / (MAX_DB - MIN_DB)) * H; };
+
+    // 横向网格
+    var marks = [MAX_DB, 5, 0, -5, MIN_DB];
+    ctx.lineWidth = 1;
+    for (var k = 0; k < marks.length; k++) {
+      var g = marks[k];
+      ctx.strokeStyle = g === 0 ? col.line2 : col.grid;
+      ctx.beginPath(); ctx.moveTo(padL, Math.round(Y(g)) + 0.5); ctx.lineTo(padL + W, Math.round(Y(g)) + 0.5); ctx.stroke();
+    }
+    // 频率标注
+    ctx.fillStyle = col.dim2;
+    ctx.font = '10px -apple-system, system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (var i = 0; i < N; i++) ctx.fillText(BAND_NUM[i], X(i), top + H + 8);
+
+    // 选中频段的竖线
+    ctx.strokeStyle = col.accLine; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(Math.round(X(selBand)) + 0.5, top); ctx.lineTo(Math.round(X(selBand)) + 0.5, top + H); ctx.stroke();
+
+    // 曲线
+    var eff = effectiveGains();
+    var base = baseGains().map(clampDb);
+    var comp = compGains();
+
+    var pts = curvePoints(eff, X, Y);
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], Y(0));
+    for (i = 0; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.lineTo(pts[pts.length - 1][0], Y(0));
+    ctx.closePath();
+    ctx.fillStyle = col.accSoft; ctx.fill();
+
+    ctx.beginPath();
+    for (i = 0; i < pts.length; i++) { if (i === 0) ctx.moveTo(pts[i][0], pts[i][1]); else ctx.lineTo(pts[i][0], pts[i][1]); }
+    ctx.strokeStyle = col.acc; ctx.lineWidth = 2.4; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if (ctx.setLineDash) ctx.setLineDash([]);
+    ctx.stroke();
+
+    if (comp) {
+      var bp = curvePoints(base, X, Y);
+      ctx.beginPath();
+      for (i = 0; i < bp.length; i++) { if (i === 0) ctx.moveTo(bp[i][0], bp[i][1]); else ctx.lineTo(bp[i][0], bp[i][1]); }
+      ctx.strokeStyle = col.dim2; ctx.lineWidth = 1.2;
+      if (ctx.setLineDash) ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      if (ctx.setLineDash) ctx.setLineDash([]);
+    }
+
+    // 频段圆点
+    for (i = 0; i < N; i++) {
+      ctx.beginPath();
+      ctx.arc(X(i), Y(eff[i]), i === selBand ? 4.5 : 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = i === selBand ? col.acc : col.dim2;
+      ctx.fill();
+    }
+    // 选中圆环
+    ctx.beginPath(); ctx.arc(X(selBand), Y(eff[selBand]), 8.5, 0, Math.PI * 2);
+    ctx.strokeStyle = col.acc; ctx.lineWidth = 1.6; ctx.stroke();
+
+    // 数值气泡
+    var label = fmtDb(base[selBand]);
+    ctx.font = '600 11px -apple-system, system-ui, sans-serif';
+    var tw = ctx.measureText(label).width + 14;
+    var lx = clamp(X(selBand) - tw / 2, 2, cssW - tw - 2);
+    var ly = Y(eff[selBand]) - 30;
+    if (ly < 2) ly = Y(eff[selBand]) + 14;
+    roundRect(ctx, lx, ly, tw, 19, 9.5);
+    ctx.fillStyle = col.card3; ctx.fill();
+    ctx.fillStyle = col.tx; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, lx + tw / 2, ly + 10);
+  }
+
+  /* ---------------- 编辑频段 ---------------- */
+  function setBandGain(i, g, immediate){
+    g = clampDb(g);
+    var changed = false;
+    if (prefs.mode !== 'custom') {
+      prefs.custom = baseGains().map(clampDb);
+      prefs.mode = 'custom';
+      prefs.customOwned = true;
+      changed = true;
+    }
+    if (prefs.custom[i] !== g) { prefs.custom[i] = g; changed = true; }
+    if (!changed) return;
+    renderModes(); renderBandInfo(); renderCompNote(); drawCurve();
+    if (immediate) flushPush(); else pushSoon();
+  }
+  function nudgeBand(d){
+    var cur = clampDb(baseGains()[selBand]);
+    setBandGain(selBand, cur + d, true);
+  }
+
+  function localPt(e){
+    var r = cv.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width || cv.clientWidth || 320, h: r.height || cv.clientHeight || 212 };
+  }
+  function bandFromX(x, w){
+    var padL = 12, padR = 12, WW = w - padL - padR;
+    var best = 0, bd = 1e9;
+    for (var i = 0; i < N; i++) {
+      var d = Math.abs(x - (padL + WW * i / (N - 1)));
+      if (d < bd) { bd = d; best = i; }
+    }
+    return best;
+  }
+  function dbFromY(y, h){
+    var top = 12, bottom = 24, H = h - top - bottom;
+    var t = (y - top) / H;
+    return clampDb(MAX_DB - t * (MAX_DB - MIN_DB));
+  }
+
+  /* ---------------- 操作 ---------------- */
+  function toggleMaster(){
+    if (nat.engine === 'none') { toast('这台手机没有开放全局调音'); return; }
+    active = !active;
+    if (active) ensureNotifPermission();
+    push();
+  }
+  function ensureNotifPermission(){
+    try {
+      if (hasNative() && Native.hasNotificationPermission && !Native.hasNotificationPermission() && !askedNotif) {
+        askedNotif = true;
+        if (Native.requestNotificationPermission) Native.requestNotificationPermission();
+      }
+    } catch (e) {}
+  }
+  function handleDnd(){
+    var dnd = nat.dnd || {};
+    if (!dnd.access) { openSettings('dnd'); return; }
+    if (!hasNative() || !Native.setDnd) return;
+    try {
+      var s = JSON.parse(Native.setDnd(!dnd.on));
+      if (s && typeof s === 'object') nat = s;
+    } catch (e) {}
+    if (nat.ok === false) toast('勿扰模式没切换成功，可能需要在系统设置里确认权限');
+    renderSystem();
+  }
+
+  var volTimer = 0;
+  function scheduleVolume(pct){
+    if (volTimer) clearTimeout(volTimer);
+    volTimer = setTimeout(function(){
+      volTimer = 0;
+      if (!hasNative() || !Native.setVolume) return;
+      try {
+        var s = JSON.parse(Native.setVolume(pct / 100));
+        if (s && typeof s === 'object') nat = s;
+      } catch (e) {}
+      if (nat.volume && typeof nat.volume.percent === 'number') {
+        var rp = String(clamp(Math.round(nat.volume.percent), 0, 100));
+        $('volRange').value = rp;
+        $('volVal').textContent = rp + '%';
+      }
+      renderCompNote(); drawCurve();
+      if (pushTimer) { clearTimeout(pushTimer); pushTimer = 0; }
+      push();
+    }, 70);
+  }
+
+  function notifMissing(){
+    try { return hasNative() && Native.hasNotificationPermission && !Native.hasNotificationPermission(); } catch (e) { return false; }
+  }
+  var lastStateSig = '';
+  function syncFromNative(){
+    if (!hasNative() || !Native.state) return;
+    var prevActive = active;
+    var prevComp = compT();
+    var before = lastStateSig;
+    readState();
+    active = !!nat.active;
+    lastStateSig = JSON.stringify(nat) + '|' + notifMissing();
+    // 用音量键改了音量 → 小声补偿要跟着变，并把新曲线重新下发给原生
+    if (Math.abs(compT() - prevComp) > 0.005) { push(); return; }
+    if (before !== lastStateSig || prevActive !== active) render();
+  }
+
+  /* ---------------- 事件绑定 ---------------- */
+  function wire(){
+    $('btnTheme').addEventListener('click', function(){
+      prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(); savePrefs(); drawCurve();
+    });
+
+    $('master').addEventListener('click', toggleMaster);
+
+    var modeBtns = document.querySelectorAll('.mode');
+    for (var i = 0; i < modeBtns.length; i++) {
+      modeBtns[i].addEventListener('click', function(){
+        var id = this.getAttribute('data-mode');
+        if (!PRESETS[id] || id === prefs.mode) return;
+        if (id === 'custom' && !prefs.customOwned) {
+          prefs.custom = baseGains().map(clampDb);
+          prefs.customOwned = true;
+        }
+        if (id === 'hifi') {
+          // 「高清臻音」追求清晰 + 沉浸：如果现在 3D 环绕/混响都没开，就自动配一套轻度的（可随时在下面关掉）
+          var canV = !nat.spatial || nat.spatial.canVirt !== false;
+          var canR = !nat.spatial || nat.spatial.canRev !== false;
+          if (!prefs.spatial.v && prefs.spatial.r === 'off' && (canV || canR)) {
+            if (canV) { prefs.spatial.v = true; prefs.spatial.s = 45; }
+            if (canR) prefs.spatial.r = 'smallroom';
+            toast('高清臻音：已搭配轻度 3D 环绕 + 小房间，可在「3D 环绕 · 空间」里调整或关掉');
+          }
+        }
+        prefs.mode = id;
+        push();
+      });
+    }
+
+    $('resetCurve').addEventListener('click', function(){
+      prefs.custom = [0,0,0,0,0,0,0,0,0,0];
+      prefs.customOwned = true;
+      push();
+    });
+    $('bandMinus').addEventListener('click', function(){ nudgeBand(-0.5); });
+    $('bandPlus').addEventListener('click', function(){ nudgeBand(0.5); });
+
+    cv.addEventListener('pointerdown', function(e){
+      if (e.preventDefault) e.preventDefault();
+      var p = localPt(e);
+      selBand = bandFromX(p.x, p.w);
+      drag = { id: e.pointerId };
+      try { if (cv.setPointerCapture && e.pointerId !== undefined) cv.setPointerCapture(e.pointerId); } catch (err) {}
+      renderBandInfo(); drawCurve();
+    });
+    cv.addEventListener('pointermove', function(e){
+      if (!drag) return;
+      if (drag.id !== undefined && e.pointerId !== undefined && e.pointerId !== drag.id) return;
+      if (e.preventDefault) e.preventDefault();
+      var p = localPt(e);
+      setBandGain(selBand, dbFromY(p.y, p.h), false);
+    });
+    var endDrag = function(e){
+      if (!drag) return;
+      if (drag.id !== undefined && e && e.pointerId !== undefined && e.pointerId !== drag.id) return;
+      drag = null;
+      flushPush();
+    };
+    cv.addEventListener('pointerup', endDrag);
+    cv.addEventListener('pointercancel', endDrag);
+
+    $('volRange').addEventListener('input', function(){
+      volDragging = true;
+      var pct = clamp(Number(this.value) || 0, 0, 100);
+      $('volVal').textContent = pct + '%';
+      scheduleVolume(pct);
+    });
+    $('volRange').addEventListener('change', function(){ volDragging = false; });
+
+    $('balRange').addEventListener('input', function(){
+      prefs.balance = clamp(Number(this.value) || 0, -100, 100);
+      renderControls();
+      pushSoon();
+    });
+    $('balRange').addEventListener('change', function(){ flushPush(); });
+
+    $('limSw').addEventListener('click', function(){ prefs.limiter = !prefs.limiter; push(); });
+    $('compSw').addEventListener('click', function(){ prefs.loudComp = !prefs.loudComp; push(); });
+    $('spatialSw').addEventListener('click', function(){ prefs.spatial.v = !prefs.spatial.v; push(); });
+    $('spatialRange').addEventListener('input', function(){
+      prefs.spatial.s = clamp(Math.round(Number(this.value) || 0), 0, 100);
+      renderControls(); pushSoon();
+    });
+    $('spatialRange').addEventListener('change', function(){ flushPush(); });
+    $('spaceSeg').addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('button') : null;
+      if (!b || b.disabled) return;
+      prefs.spatial.r = b.getAttribute('data-space');
+      push();
+    });
+
+    $('dndSw').addEventListener('click', handleDnd);
+    $('btnDndGrant').addEventListener('click', function(){ openSettings('dnd'); });
+    $('btnSound').addEventListener('click', function(){ openSettings('sound'); });
+    $('btnNotif').addEventListener('click', function(){
+      try { if (hasNative() && Native.requestNotificationPermission) Native.requestNotificationPermission(); } catch (e) {}
+    });
+  }
+
+  /* ---------------- 启动 ---------------- */
+  function boot(){
+    loadPrefs();
+    applyTheme();
+    wire();
+
+    if (!hasNative()) {
+      nat = { engine:'none', active:false, bands:0, error:'当前不在 App 里，无法调用系统调音',
+              volume:{ percent:60, fixed:false }, device:{ kind:'unknown', name:'' }, dnd:{ access:false, on:false } };
+    } else {
+      readState();
+    }
+    active = !!nat.active;
+    if (active && hasNative()) push(); else render();
+
+    window.__onResume = function(){ syncFromNative(); };
+    window.__goBack = function(){ return false; };
+    document.addEventListener('visibilitychange', function(){
+      if (!document.hidden) { syncFromNative(); drawCurve(); }
+    });
+    setInterval(function(){ if (!document.hidden) syncFromNative(); }, 2000);
+    window.addEventListener('resize', drawCurve);
+    if (window.ResizeObserver) {
+      try { new ResizeObserver(function(){ drawCurve(); }).observe(cv); } catch (e) {}
+    }
+    if (!document.hidden) drawCurve();
+  }
+
+  // 给自动化测试与调试用的入口
+  window.__asmr = {
+    get prefs(){ return prefs; },
+    get nat(){ return nat; },
+    get active(){ return active; },
+    get selBand(){ return selBand; },
+    baseGains: baseGains,
+    effectiveGains: effectiveGains,
+    setBandGain: setBandGain,
+    toggleMaster: toggleMaster,
+    push: push,
+    syncFromNative: syncFromNative,
+    renderSpatial: renderSpatial,
+    SPACE_NAME: SPACE_NAME,
+    PRESETS: PRESETS,
+    BAND_HZ: BAND_HZ
+  };
+
+  boot();
+})();
+</script>
+</body>
+</html>

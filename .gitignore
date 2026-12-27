@@ -1,0 +1,8 @@
+build/
+*.idsig
+*.jks
+*.keystore
+*.keystore.bak
+.env
+__pycache__/
+node_modules/
